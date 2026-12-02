@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffe3ef" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="给你的信" />
+<title>给你的一封信 ♡</title>
+<style>
+  :root{
+    --pink-50:#fff7fb;
+    --pink-100:#ffe9f2;
+    --pink-200:#ffd3e4;
+    --pink-300:#ffb3cf;
+    --pink-400:#ff86b3;
+    --pink-500:#ff5f9e;
+    --pink-600:#e8477f;
+    --ink:#5b2b3f;
+    --ink-soft:#8d5b6d;
+    --shadow:0 26px 50px -26px rgba(206,64,116,.6);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:radial-gradient(130% 90% at 50% -12%, #fff 0%, #ffeef6 38%, #ffd7e6 78%, #ffc9dd 100%);
+    overflow-x:hidden;
+  }
+
+  /* ---------- 背景：光斑 + 漂浮小心心 ---------- */
+  .bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .bg::before,.bg::after{content:"";position:absolute;border-radius:50%;filter:blur(44px);opacity:.55}
+  .bg::before{width:280px;height:280px;background:#ffd0e3;top:-80px;left:-90px}
+  .bg::after{width:320px;height:320px;background:#ffe0ee;bottom:-110px;right:-110px}
+  .floater{
+    position:absolute;bottom:-30px;color:var(--pink-400);opacity:0;
+    animation:rise linear forwards;will-change:transform,opacity;
+  }
+  @keyframes rise{
+    0%{opacity:0;transform:translate3d(0,0,0) rotate(0deg)}
+    12%{opacity:.8}
+    100%{opacity:0;transform:translate3d(var(--drift,0px),-108vh,0) rotate(30deg)}
+  }
+
+  /* ---------- 舞台 ---------- */
+  .stage{
+    position:relative;z-index:1;
+    min-height:100dvh;
+    display:grid;place-items:center;
+    padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 18px);
+    opacity:0;transition:opacity .7s ease;
+  }
+  body.ready .stage{opacity:1}
+  body.ready .frame{animation:cardIn .95s cubic-bezier(.2,.9,.3,1.18) both}
+  @keyframes cardIn{
+    from{opacity:0;transform:translateY(26px) scale(.94)}
+    to{opacity:1;transform:none}
+  }
+
+  /* ---------- 奶油花边相框 ---------- */
+  .frame{
+    position:relative;
+    width:min(100%,420px);
+    padding:26px 20px 20px;
+    border-radius:34px;
+    background:
+      radial-gradient(140% 120% at 18% 0%, #ffffff 0%, #fff8fb 42%, #ffeaf4 100%);
+    border:2px solid #fff;
+    box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.9);
+  }
+  .frame::before{
+    content:"";position:absolute;inset:7px;border-radius:27px;
+    border:2px dashed rgba(255,142,182,.6);pointer-events:none;
+  }
+  /* 上下蕾丝圆点 */
+  .scallop{
+    position:absolute;left:30px;right:30px;height:9px;
+    background-image:radial-gradient(circle at 50% 100%, var(--pink-300) 0 3.6px, transparent 4px);
+    background-size:13px 9px;background-repeat:repeat-x;
+    opacity:.9;pointer-events:none;
+  }
+  .s-top{top:-3px}
+  .s-bottom{bottom:-3px;transform:rotate(180deg)}
+  /* 四角小爱心 */
+  .corner{
+    position:absolute;width:20px;height:20px;pointer-events:none;
+    background-repeat:no-repeat;background-size:contain;opacity:.85;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.3-9.2C1.3 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.9 1.2-1.8 2.8-2.9 4.8-2.9 3.6 0 5.9 3.5 4.5 7.3C19.5 16.4 12 21 12 21z' fill='%23ff9cbf'/%3E%3C/svg%3E");
+  }
+  .c-tl{top:11px;left:11px}
+  .c-tr{top:11px;right:11px;transform:scaleX(-1)}
+  .c-bl{bottom:11px;left:11px;transform:scaleY(-1)}
+  .c-br{bottom:11px;right:11px;transform:scale(-1,-1)}
+  /* 顶部和纸胶带 */
+  .tape{
+    position:absolute;top:-13px;left:50%;width:96px;height:26px;margin-left:-48px;
+    transform:rotate(-3deg);border-radius:4px;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,.55) 0 6px, rgba(255,255,255,0) 6px 12px),
+      rgba(255,180,208,.6);
+    box-shadow:0 3px 8px -3px rgba(214,74,124,.35);
+    pointer-events:none;
+  }
+
+  /* ---------- 卡片内容 ---------- */
+  .card{position:relative;min-height:392px;display:flex;flex-direction:column;justify-content:center}
+  .panel-main[hidden]{display:none}
+
+  .chars{display:flex;align-items:center;justify-content:center;gap:0;margin:-4px 0 6px}
+  .char{width:clamp(76px,23vw,100px);height:auto;overflow:visible}
+  .bear{transform:rotate(-5deg)}
+  .bunny{transform:rotate(5deg)}
+  .bob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .bunny .bob{animation-delay:-1.1s}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .eyes{animation:blink 5.4s infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+  .mid-heart{
+    width:26px;flex:0 0 auto;margin:0 -2px;
+    fill:var(--pink-500);
+    filter:drop-shadow(0 5px 7px rgba(255,95,158,.35));
+    animation:beat 1.5s ease-in-out infinite;
+  }
+  @keyframes beat{0%,100%{transform:scale(1)}18%{transform:scale(1.16)}36%{transform:scale(1)}54%{transform:scale(1.09)}}
+
+  .eyebrow{
+    margin:8px 0 0;text-align:center;
+    font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--pink-400);
+  }
+  h1{
+    margin:7px 0 14px;text-align:center;
+    font-size:clamp(26px,7.6vw,34px);font-weight:700;letter-spacing:.03em;
+    line-height:1.25;
+  }
+  h1 em{
+    font-style:normal;color:var(--pink-600);
+    background:linear-gradient(transparent 64%, var(--pink-200) 64%);
+  }
+
+  .caret{
+    display:inline-block;width:2px;height:1em;margin-left:2px;
+    vertical-align:-2px;background:var(--pink-400);
+    animation:caret .8s steps(1) infinite;
+  }
+  @keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+  /* ---------- 信纸 ---------- */
+  .letter{
+    position:relative;
+    margin:8px 0 4px;
+    padding:18px 18px 14px 24px;
+    border-radius:16px;
+    background:linear-gradient(180deg,#fffdfe 0%,#fff9fc 100%);
+    box-shadow:0 16px 30px -20px rgba(200,80,130,.55), inset 0 0 0 1px #ffe3ee;
+    transform:rotate(-.6deg);
+    font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","Noto Serif SC",serif;
+  }
+  /* 左侧装订虚线 */
+  .letter::before{
+    content:"";position:absolute;left:13px;top:16px;bottom:16px;width:2px;opacity:.75;
+    background:radial-gradient(circle, var(--pink-300) 0 2px, transparent 2.2px) 0 0/2px 12px repeat-y;
+  }
+  /* 右上角小贴纸 */
+  .letter::after{
+    content:"";position:absolute;top:-9px;right:16px;width:24px;height:24px;
+    transform:rotate(14deg);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.3-9.2C1.3 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.9 1.2-1.8 2.8-2.9 4.8-2.9 3.6 0 5.9 3.5 4.5 7.3C19.5 16.4 12 21 12 21z' fill='%23ff9cbf'/%3E%3C/svg%3E") no-repeat center/contain;
+    filter:drop-shadow(0 3px 4px rgba(255,120,170,.35));
+  }
+  .letter p{
+    margin:0;font-size:clamp(14.5px,4vw,16px);line-height:2.05;color:#6d3b4e;
+    opacity:0;transform:translateY(6px);
+    transition:opacity .55s ease, transform .55s ease;
+  }
+  .letter .greet{opacity:1;transform:none;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .letter #letterBody p{text-indent:2em;margin-bottom:6px}
+  .letter .closing{margin-top:12px;text-align:right;font-weight:700;color:var(--pink-600)}
+  .letter .ldate{margin-top:2px;text-align:right;font-size:11.5px;letter-spacing:.14em;color:var(--pink-300)}
+  .letter .lmeet{margin-top:6px;text-align:right;font-size:11px;letter-spacing:.06em;color:#c08fa2}
+  .letter .lmeet[hidden]{display:none}
+  .letter.show p{opacity:1;transform:none}
+
+  .actions{display:flex;gap:12px;justify-content:center;margin-top:16px}
+  .btn{
+    border:0;font:inherit;font-size:16.5px;font-weight:600;
+    height:52px;padding:0 24px;border-radius:999px;
+    cursor:pointer;touch-action:manipulation;
+    transition:transform .3s cubic-bezier(.2,.9,.3,1.4), box-shadow .25s ease, opacity .35s ease;
+  }
+  .btn:active{transform:scale(.96)}
+  .yes{
+    color:#fff;
+    background:linear-gradient(135deg,#ff8fba,#ff5f9e 55%,#ef4a86);
+    box-shadow:0 14px 26px -12px rgba(239,74,134,.9), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .later{
+    color:var(--pink-600);background:#fff;
+    box-shadow:inset 0 0 0 2px var(--pink-200), 0 10px 20px -14px rgba(239,74,134,.7);
+  }
+  .later:disabled{cursor:default}
+
+  /* ---------- 结局面板 ---------- */
+  .panel-final{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:4px;padding:4px 0;
+    animation:popIn .65s cubic-bezier(.2,.9,.3,1.3) both;
+  }
+  .panel-final[hidden]{display:none}
+  @keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+  .big-heart{
+    width:92px;height:92px;fill:var(--pink-500);
+    filter:drop-shadow(0 14px 18px rgba(255,95,158,.38));
+    animation:beat 1.2s ease-in-out infinite;
+  }
+  .panel-final h2{
+    margin:6px 0 0;font-size:clamp(24px,7vw,30px);
+    color:var(--pink-600);letter-spacing:.04em;
+  }
+  .panel-final .ftext{margin:8px 0 0;font-size:15px;line-height:1.8;color:var(--ink-soft)}
+  .panel-final .fdate{
+    margin:18px 0 0;font-size:11.5px;letter-spacing:.3em;color:var(--pink-300);
+  }
+  .panel-final .ffrom{margin:4px 0 0;font-size:12.5px;letter-spacing:.06em;color:var(--pink-400)}
+
+  /* ---------- 彩蛋：四张兑换券 ---------- */
+  .panel-final .coupon-tip{
+    margin:18px 0 8px;font-size:10.5px;letter-spacing:.16em;color:var(--pink-300);
+  }
+  .coupons{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+    width:100%;padding:0;margin-top:2px;
+  }
+  .coupon{
+    width:100%;height:150px;padding:0;border:0;background:none;
+    perspective:600px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .coupon .inner{
+    position:relative;display:block;width:100%;height:100%;
+    transform-style:preserve-3d;
+    transition:transform .6s cubic-bezier(.2,.9,.3,1.15);
+  }
+  .coupon.flip .inner{transform:rotateY(180deg)}
+  .cface{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:5px;padding:10px 8px;border-radius:14px;text-align:center;
+    -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  }
+  .cfront{
+    background:linear-gradient(165deg,#fff,#ffeaf3);
+    box-shadow:inset 0 0 0 1.5px var(--pink-200), 0 10px 18px -14px rgba(200,60,110,.85);
+  }
+  .cfront .ico{font-size:21px;line-height:1}
+  .cfront b{font-size:12.5px;color:var(--pink-600);letter-spacing:.03em}
+  .cfront i{font-style:normal;font-size:10px;line-height:1.55;color:#b08a98}
+  .cback{
+    transform:rotateY(180deg);
+    background:linear-gradient(160deg,#ff8fba,#ff5f9e 60%,#ef4a86);
+    color:#fff;box-shadow:0 10px 18px -14px rgba(200,60,110,.95);
+    font-size:11px;line-height:1.7;
+  }
+
+  /* ---------- 火漆印：拆信时化开 ---------- */
+  .seal{
+    transform-box:fill-box;transform-origin:center;
+    transition:transform .5s cubic-bezier(.3,1.3,.5,1), opacity .5s ease;
+  }
+  .intro.opening .seal{transform:scale(1.16) rotate(10deg);opacity:0}
+
+  /* ---------- 结局：爱心雨 ---------- */
+  .rain-heart{position:fixed;top:-24px;z-index:55;pointer-events:none;animation:rainFall linear forwards}
+  @keyframes rainFall{
+    0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}
+    8%{opacity:.95}
+    100%{opacity:0;transform:translate3d(var(--dx,0px),108vh,0) rotate(150deg)}
+  }
+
+  /* ---------- 拼心小游戏 ---------- */
+  .puzzle{position:relative;margin:16px 0 0;text-align:center;user-select:none;-webkit-user-select:none}
+  .pz-cities{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin:0 0 6px;font-size:11.5px;letter-spacing:.08em;color:#b08a98;
+  }
+  .pz-dash{
+    flex:0 0 18px;height:1px;
+    background:repeating-linear-gradient(90deg,#ffc4da 0 3px,transparent 3px 6px);
+  }
+  .pz-km{color:var(--pink-500);font-weight:600;font-variant-numeric:tabular-nums}
+  .pz-cities.zero #cityA,.pz-cities.zero #cityB{color:var(--pink-600);font-weight:600}
+  .pz-cities.zero .pz-km{color:var(--pink-600)}
+  .pz-cities.zero .pz-dash{background:repeating-linear-gradient(90deg,var(--pink-400) 0 3px,transparent 3px 6px)}
+  .pz-stage{position:relative;width:250px;height:130px;margin:0 auto;touch-action:none}
+  .pz-ghost{position:absolute;left:65px;top:10px;width:120px;height:110px;pointer-events:none;opacity:.55}
+  .pz-half{
+    position:absolute;top:50%;width:60px;height:110px;margin-top:-55px;
+    cursor:grab;touch-action:none;
+    transform:translate(var(--dx,0px),var(--dy,0px));
+    filter:drop-shadow(0 6px 10px rgba(255,95,158,.28));
+  }
+  .pz-half.dragging{cursor:grabbing}
+  .pz-l{left:9px}
+  .pz-r{left:181px}
+  .pz-half.snap{transition:transform .22s cubic-bezier(.2,.9,.3,1.25)}
+  .pz-half.gone{
+    opacity:0;transform:translate(var(--dx,0px),var(--dy,0px)) scale(.9);
+    transition:opacity .3s ease, transform .3s ease;pointer-events:none;
+  }
+  .heart-shape{fill:#ff6fa5}
+  .pz-whole{
+    position:absolute;left:65px;top:10px;width:120px;height:110px;
+    opacity:0;transform:scale(.55);transform-origin:50% 55%;pointer-events:none;
+    filter:drop-shadow(0 10px 16px rgba(255,95,158,.4));
+  }
+  .pz-whole.show{animation:wholeIn .6s cubic-bezier(.2,.9,.3,1.4) forwards}
+  @keyframes wholeIn{
+    0%{opacity:1;transform:scale(.55)}
+    55%{opacity:1;transform:scale(1.12)}
+    100%{opacity:1;transform:scale(1)}
+  }
+  .whole-shape{fill:#ff5f9e}
+  .pz-stage.hit{animation:stageHit .45s ease-out}
+  @keyframes stageHit{
+    0%{transform:translate(0,0) scale(1)}
+    15%{transform:translate(-4px,3px) scale(1.035)}
+    35%{transform:translate(4px,-3px) scale(1)}
+    55%{transform:translate(-3px,2px) scale(1.01)}
+    75%{transform:translate(2px,-1px)}
+    100%{transform:translate(0,0) scale(1)}
+  }
+  .pz-ring{
+    position:absolute;left:125px;top:65px;width:6px;height:6px;margin:-3px 0 0 -3px;
+    border-radius:50%;border:2px solid rgba(255,95,158,.6);opacity:0;pointer-events:none;
+  }
+  .pz-ring.burst{animation:ringOut .75s ease-out forwards}
+  @keyframes ringOut{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(34)}}
+  .pz-spark{
+    position:absolute;left:50%;top:50%;pointer-events:none;
+    animation:sparkOut .8s ease-out forwards;
+  }
+  @keyframes sparkOut{
+    from{opacity:1;transform:translate(-50%,-50%) scale(.6)}
+    to{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(1.15)}
+  }
+  .pz-caption{
+    margin:10px 0 0;font-size:12.5px;letter-spacing:.1em;color:var(--pink-500);
+    transition:color .3s ease;
+  }
+  .pz-caption.done{color:var(--pink-600);font-weight:600}
+  .pz-ps{
+    margin:6px auto 0;max-width:280px;font-size:12px;line-height:1.7;color:#b08a98;
+    opacity:0;transform:translateY(4px);transition:opacity .6s ease, transform .6s ease;
+  }
+  .pz-ps.show{opacity:1;transform:none}
+  .pz-reset{
+    margin-top:2px;border:0;background:none;font:inherit;font-size:11.5px;
+    color:#c9a0b0;text-decoration:underline;text-underline-offset:3px;
+    cursor:pointer;padding:6px 10px;
+  }
+  .btn.yes.glow{animation:yesGlow 1.3s ease-in-out 2}
+  @keyframes yesGlow{
+    0%,100%{box-shadow:0 14px 26px -12px rgba(239,74,134,.9), inset 0 1px 0 rgba(255,255,255,.5)}
+    50%{box-shadow:0 0 0 6px rgba(255,134,179,.28), 0 14px 26px -12px rgba(239,74,134,.9), inset 0 1px 0 rgba(255,255,255,.5)}
+  }
+
+  /* ---------- 点哪儿开哪儿的小心心 ---------- */
+  .tap-heart{
+    position:fixed;z-index:20;pointer-events:none;font-size:16px;
+    animation:tapUp .9s ease-out forwards;
+  }
+  @keyframes tapUp{
+    from{opacity:.9;transform:translate(-50%,-50%) scale(.7)}
+    to{opacity:0;transform:translate(calc(-50% + var(--tx,0px)),calc(-50% - 62px)) scale(1.1)}
+  }
+
+  /* ---------- 往下看的提示 ---------- */
+  .scroll-cue{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+    z-index:25;padding:7px 15px;border-radius:999px;
+    background:rgba(255,255,255,.86);color:var(--pink-600);
+    font-size:12px;letter-spacing:.08em;white-space:nowrap;
+    box-shadow:0 10px 22px -14px rgba(200,60,110,.85), inset 0 0 0 1px var(--pink-200);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    animation:cueBob 1.9s ease-in-out infinite;
+  }
+  .scroll-cue[hidden]{display:none}
+  @keyframes cueBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,5px)}}
+
+  /* ---------- 音效开关 ---------- */
+  .sound-fab{
+    position:fixed;left:calc(14px + env(safe-area-inset-left));
+    bottom:calc(16px + env(safe-area-inset-bottom));
+    z-index:30;width:44px;height:44px;border-radius:50%;border:0;
+    background:rgba(255,255,255,.86);font-size:15px;line-height:1;cursor:pointer;
+    box-shadow:0 12px 24px -14px rgba(200,60,110,.8), inset 0 0 0 1.5px var(--pink-200);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    transition:transform .2s ease;
+  }
+  .sound-fab:active{transform:scale(.92)}
+
+  /* ---------- 编辑按钮 & 编辑面板 ---------- */
+  .edit-fab{
+    display:none;
+    position:fixed;right:calc(14px + env(safe-area-inset-right));
+    bottom:calc(16px + env(safe-area-inset-bottom));
+    z-index:30;width:44px;height:44px;border-radius:50%;border:0;
+    background:rgba(255,255,255,.86);color:var(--pink-600);
+    font-size:18px;line-height:1;cursor:pointer;
+    box-shadow:0 12px 24px -14px rgba(200,60,110,.8), inset 0 0 0 1.5px var(--pink-200);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    transition:transform .2s ease;
+  }
+  .edit-fab:active{transform:scale(.92)}
+  body.author .edit-fab{display:block}
+  .sheet{
+    position:fixed;inset:0;z-index:70;
+    display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(90,30,55,.34);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    animation:fadeIn .2s ease both;
+  }
+  .sheet[hidden]{display:none}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .sheet-card{
+    width:min(100%,440px);max-height:88dvh;overflow:auto;
+    background:#fffafc;border-radius:22px 22px 0 0;
+    padding:8px 18px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -18px 40px -20px rgba(150,40,80,.5);
+    animation:sheetUp .32s cubic-bezier(.2,.9,.3,1.1) both;
+  }
+  @keyframes sheetUp{from{transform:translateY(30px);opacity:.55}to{transform:none;opacity:1}}
+  .sheet-card h3{margin:8px 0 14px;font-size:16px;color:var(--ink);text-align:center;letter-spacing:.04em}
+  .sheet-card label{display:block;margin-bottom:10px;font-size:12.5px;color:var(--pink-600);letter-spacing:.05em}
+  .sheet-card input,.sheet-card textarea{
+    display:block;width:100%;margin-top:5px;padding:10px 12px;
+    font:inherit;font-size:14.5px;line-height:1.75;color:var(--ink);
+    background:#fff;border:1.5px solid var(--pink-200);border-radius:12px;
+    outline:none;-webkit-appearance:none;appearance:none;
+  }
+  .sheet-card input:focus,.sheet-card textarea:focus{
+    border-color:var(--pink-400);box-shadow:0 0 0 3px rgba(255,134,179,.18);
+  }
+  .sheet-card textarea{min-height:150px;resize:vertical}
+  .sheet-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  .sheet-actions .btn{height:44px;font-size:15px;padding:0 16px;flex:1 1 auto}
+  .notify-row{display:flex;align-items:center;gap:10px;margin:-2px 0 12px}
+  .notify-row .btn{height:36px;font-size:13px;padding:0 14px;flex:0 0 auto}
+  .notify-tip{font-size:11px;line-height:1.5;color:#b08a98}
+  .notify-help{margin:-4px 0 12px;font-size:11.5px;color:#8a6474}
+  .notify-help summary{cursor:pointer;color:var(--pink-600);padding:4px 0}
+  .notify-help p{margin:6px 0;line-height:1.7}
+  .notify-help code{
+    display:block;margin-top:3px;padding:6px 8px;border-radius:8px;
+    background:#fff2f7;color:#a3517a;font-size:10.5px;
+    word-break:break-all;
+    font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;
+  }
+  .btn.ghost{background:#fff;color:var(--ink-soft);box-shadow:inset 0 0 0 1.5px #ffdcea}
+  .sheet-tip{margin:12px 0 0;font-size:11.5px;line-height:1.75;color:#b08a98}
+  .store-tip{
+    margin:0 0 12px;padding:9px 12px;border-radius:12px;
+    background:#fff2f7;color:#b0567a;font-size:11.5px;line-height:1.7;
+    box-shadow:inset 0 0 0 1.5px #ffd3e4;
+  }
+  .store-tip[hidden]{display:none}
+  .toast{
+    position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));z-index:80;
+    transform:translate(-50%,8px);opacity:0;pointer-events:none;
+    padding:9px 16px;border-radius:999px;background:rgba(91,43,63,.92);color:#fff;
+    font-size:12.5px;letter-spacing:.04em;max-width:86vw;text-align:center;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  body.exported .edit-fab,body.exported .sheet{display:none}
+  body.locked{overflow:hidden}
+
+  /* ---------- 开场信封 ---------- */
+  .intro{
+    position:fixed;inset:0;z-index:40;
+    display:grid;place-items:center;
+    background:radial-gradient(120% 90% at 50% 8%, #ffffff 0%, #ffe8f2 48%, #ffcede 100%);
+    cursor:pointer;
+    transition:opacity .75s ease, transform .75s ease;
+  }
+  .intro.opening{opacity:0;transform:scale(1.07);pointer-events:none}
+  .intro.gone{visibility:hidden;pointer-events:none}
+  .env-wrap{text-align:center;padding:0 24px}
+  .env{
+    display:block;width:min(72vw,286px);height:auto;margin:0 auto;
+    filter:drop-shadow(0 26px 30px rgba(214,74,124,.26));
+    animation:floaty 3.4s ease-in-out infinite;
+  }
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+  .hint{
+    margin:24px 0 0;font-size:14px;letter-spacing:.22em;color:var(--pink-600);
+    animation:hintPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes hintPulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .hint .beat{display:inline-block;animation:beat 1.5s infinite}
+
+  /* ---------- 心动碎屑 ---------- */
+  .confetti{
+    position:fixed;left:50%;top:52%;z-index:60;pointer-events:none;
+    font-size:18px;animation:popOut .95s ease-out forwards;
+  }
+  @keyframes popOut{
+    from{opacity:1;transform:translate(-50%,-50%) scale(.3) rotate(0deg)}
+    to{opacity:0;transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(1.15) rotate(var(--rot))}
+  }
+
+  @media (max-height:700px){
+    .frame{padding:20px 18px 16px;border-radius:30px}
+    .card{min-height:344px}
+    .char{width:clamp(68px,20vw,86px)}
+    h1{margin:4px 0 10px}
+    .letter{padding:14px 14px 12px 20px}
+    .letter p{line-height:1.95}
+    .actions{margin-top:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" id="bg" aria-hidden="true"></div>
+
+<!-- ================= 开场：轻触拆信 ================= -->
+<div class="intro" id="intro">
+  <div class="env-wrap">
+    <svg class="env" viewBox="0 0 300 216" role="img" aria-label="一封信">
+      <rect x="12" y="46" width="276" height="158" rx="18" fill="#ffe3ee"/>
+      <path d="M12 64 L150 150 L288 64 L288 50 Q288 46 276 46 L24 46 Q12 46 12 50 Z" fill="#ffc4da"/>
+      <path d="M12 204 L112 128 M288 204 L188 128" fill="none" stroke="#ffd0e3" stroke-width="3" stroke-linecap="round"/>
+      <path d="M12 64 L150 150 L288 64" fill="none" stroke="#ffb0cc" stroke-width="3" stroke-linejoin="round"/>
+      <g class="seal">
+        <circle cx="150" cy="142" r="28" fill="#ff6fa5"/>
+        <circle cx="150" cy="142" r="28" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>
+        <path d="M150 157s-11-6.6-13.7-13.3c-2.1-5.4 1.3-10.4 6.7-10.4 3 0 5.4 1.6 7 4.2 1.6-2.6 4-4.2 7-4.2 5.4 0 8.8 5 6.7 10.4C161 150.4 150 157 150 157z" fill="#fff"/>
+      </g>
+
+      <!-- 邮票 -->
+      <g class="stamp">
+        <rect x="238" y="54" width="36" height="44" rx="3" fill="#fff" stroke="#ffc4da" stroke-width="1.6" stroke-dasharray="3 3"/>
+        <rect x="243" y="59" width="26" height="22" rx="2" fill="#ffe3ee"/>
+        <path d="M256 76s-6.4-3.8-7.9-7.7c-1.2-3.1.8-6 3.9-6 1.7 0 3.1 1 4 2.5.9-1.5 2.3-2.5 4-2.5 3.1 0 5.1 2.9 3.9 6C262.4 72.2 256 76 256 76z" fill="#ff6fa5"/>
+        <text x="256" y="91" text-anchor="middle" font-size="6" letter-spacing="1" fill="#e8477f" fill-opacity=".65">POST</text>
+      </g>
+
+      <!-- 邮戳 -->
+      <g class="postmark" transform="rotate(-9 68 152)">
+        <circle cx="68" cy="152" r="26" fill="none" stroke="#e8477f" stroke-opacity=".3" stroke-width="1.8" stroke-dasharray="4 4"/>
+        <text id="postCity" x="68" y="150" text-anchor="middle" font-size="10" fill="#e8477f" fill-opacity=".6">南京</text>
+        <text id="postDate" x="68" y="162" text-anchor="middle" font-size="6.5" fill="#e8477f" fill-opacity=".5">2026.12.02</text>
+      </g>
+      <path d="M120 40 q10 -10 22 -3" fill="none" stroke="#ffd3e4" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <p class="hint">轻触打开 <span class="beat">♡</span></p>
+  </div>
+</div>
+
+<!-- ================= 正文 ================= -->
+<main class="stage">
+  <div class="frame">
+    <span class="scallop s-top"></span>
+    <span class="scallop s-bottom"></span>
+    <span class="corner c-tl"></span>
+    <span class="corner c-tr"></span>
+    <span class="corner c-bl"></span>
+    <span class="corner c-br"></span>
+    <span class="tape"></span>
+
+    <div class="card" id="card">
+      <!-- 主面板 -->
+      <div class="panel-main" id="panelMain">
+        <div class="chars">
+          <!-- 小熊 -->
+          <svg class="char bear" viewBox="0 0 120 120" aria-hidden="true">
+            <g class="bob">
+              <circle cx="32" cy="30" r="17" fill="#ffc2d8"/>
+              <circle cx="88" cy="30" r="17" fill="#ffc2d8"/>
+              <circle cx="32" cy="30" r="9" fill="#ffe6f0"/>
+              <circle cx="88" cy="30" r="9" fill="#ffe6f0"/>
+              <ellipse cx="60" cy="66" rx="43" ry="39" fill="#ffd6e5"/>
+              <ellipse cx="60" cy="80" rx="21" ry="15" fill="#fff3f8"/>
+              <g class="eyes">
+                <ellipse cx="45" cy="62" rx="4.6" ry="5.2" fill="#5b2b3f"/>
+                <ellipse cx="75" cy="62" rx="4.6" ry="5.2" fill="#5b2b3f"/>
+                <circle cx="46.7" cy="59.8" r="1.6" fill="#fff"/>
+                <circle cx="76.7" cy="59.8" r="1.6" fill="#fff"/>
+              </g>
+              <ellipse cx="31" cy="76" rx="7.5" ry="5" fill="#ff9dbf" opacity=".62"/>
+              <ellipse cx="89" cy="76" rx="7.5" ry="5" fill="#ff9dbf" opacity=".62"/>
+              <ellipse cx="60" cy="73" rx="4.4" ry="3.4" fill="#5b2b3f"/>
+              <path d="M52 82 q8 8 16 0" fill="none" stroke="#5b2b3f" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+          </svg>
+
+          <svg class="mid-heart" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21s-7.5-4.6-9.3-9.2C1.3 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.9 1.2-1.8 2.8-2.9 4.8-2.9 3.6 0 5.9 3.5 4.5 7.3C19.5 16.4 12 21 12 21z"/>
+          </svg>
+
+          <!-- 小兔子 -->
+          <svg class="char bunny" viewBox="0 0 120 120" aria-hidden="true">
+            <g class="bob">
+              <ellipse cx="43" cy="27" rx="9.5" ry="25" fill="#ffffff" stroke="#ffd3e4" stroke-width="2" transform="rotate(-10 43 27)"/>
+              <ellipse cx="43" cy="29" rx="4.2" ry="17" fill="#ffb9d3" transform="rotate(-10 43 29)"/>
+              <ellipse cx="77" cy="27" rx="9.5" ry="25" fill="#ffffff" stroke="#ffd3e4" stroke-width="2" transform="rotate(10 77 27)"/>
+              <ellipse cx="77" cy="29" rx="4.2" ry="17" fill="#ffb9d3" transform="rotate(10 77 29)"/>
+              <ellipse cx="60" cy="76" rx="37" ry="33" fill="#ffffff" stroke="#ffe0ec" stroke-width="2"/>
+              <g class="eyes">
+                <ellipse cx="46" cy="72" rx="4.4" ry="5" fill="#5b2b3f"/>
+                <ellipse cx="74" cy="72" rx="4.4" ry="5" fill="#5b2b3f"/>
+                <circle cx="47.6" cy="70" r="1.5" fill="#fff"/>
+                <circle cx="75.6" cy="70" r="1.5" fill="#fff"/>
+              </g>
+              <ellipse cx="32" cy="86" rx="7" ry="4.6" fill="#ffa8c7" opacity=".7"/>
+              <ellipse cx="88" cy="86" rx="7" ry="4.6" fill="#ffa8c7" opacity=".7"/>
+              <path d="M60 80 l-3.4 3.2 h6.8 z" fill="#ff8db6"/>
+              <path d="M60 84 v3 M60 87 q-6 6 -11 0 M60 87 q6 6 11 0" fill="none" stroke="#5b2b3f" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <p class="eyebrow">a little letter for you</p>
+        <h1>给 <em id="toName">你</em></h1>
+
+        <!-- ===== 告白信：正文内容在底部 CONFIG.letter 里改 ===== -->
+        <div class="letter" id="letter">
+          <p class="greet"><span id="greeting"></span><i class="caret" id="greetCaret"></i></p>
+          <div id="letterBody"></div>
+          <p class="closing">—— <span id="closingName"></span></p>
+          <p class="ldate" id="letterDate"></p>
+          <p class="lmeet" id="lmeet" hidden></p>
+        </div>
+
+        <!-- ===== 拼心：把两半心拖到一起 ===== -->
+        <div class="puzzle" id="puzzle">
+          <p class="pz-cities" id="pzCities">
+            <span id="cityA">南京</span>
+            <span class="pz-dash"></span>
+            <span class="pz-km" id="pzDist">1300 km</span>
+            <span class="pz-dash"></span>
+            <span id="cityB">贵州</span>
+          </p>
+          <div class="pz-stage" id="pzStage">
+            <svg class="pz-ghost" viewBox="0 0 120 110" aria-hidden="true">
+              <path d="M60 104 C 60 104 5 71 5 37 C 5 16 21 4 36 4 C 48 4 57 11 60 21 C 63 11 72 4 84 4 C 99 4 115 16 115 37 C 115 71 60 104 60 104 Z"
+                    fill="none" stroke="#ffb3cf" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+            </svg>
+            <svg class="pz-half pz-l" id="pzL" viewBox="0 0 60 110" role="img" aria-label="左半边心，可以拖动">
+              <path class="heart-shape" d="M60 104 C 60 104 5 71 5 37 C 5 16 21 4 36 4 C 48 4 57 11 60 21 C 63 11 72 4 84 4 C 99 4 115 16 115 37 C 115 71 60 104 60 104 Z"/>
+            </svg>
+            <svg class="pz-half pz-r" id="pzR" viewBox="60 0 60 110" role="img" aria-label="右半边心，可以拖动">
+              <path class="heart-shape" d="M60 104 C 60 104 5 71 5 37 C 5 16 21 4 36 4 C 48 4 57 11 60 21 C 63 11 72 4 84 4 C 99 4 115 16 115 37 C 115 71 60 104 60 104 Z"/>
+            </svg>
+            <svg class="pz-whole" id="pzWhole" viewBox="0 0 120 110" aria-hidden="true">
+              <path class="whole-shape" d="M60 104 C 60 104 5 71 5 37 C 5 16 21 4 36 4 C 48 4 57 11 60 21 C 63 11 72 4 84 4 C 99 4 115 16 115 37 C 115 71 60 104 60 104 Z"/>
+            </svg>
+            <span class="pz-ring" id="pzRing"></span>
+          </div>
+          <p class="pz-caption" id="pzCaption">把两半心拼在一起</p>
+          <p class="pz-ps" id="pzPs" hidden>悄悄说：这句话我在对话框里打了又删，删了又打。</p>
+          <button class="pz-reset" id="pzReset" type="button" hidden>再拼一次</button>
+        </div>
+
+        <div class="actions" id="actions">
+          <button class="btn yes" id="btnYes" type="button">好呀 ♡</button>
+          <button class="btn later" id="btnLater" type="button">再想想</button>
+        </div>
+      </div>
+
+      <!-- 结局面板 -->
+      <div class="panel-final" id="panelFinal" hidden>
+        <svg class="big-heart" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21s-7.5-4.6-9.3-9.2C1.3 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.9 1.2-1.8 2.8-2.9 4.8-2.9 3.6 0 5.9 3.5 4.5 7.3C19.5 16.4 12 21 12 21z"/>
+        </svg>
+        <h2 id="finalTitle">太好啦 ♡</h2>
+        <p class="ftext" id="finalText">那说定啦，从今天起请多指教。</p>
+        <p class="fdate" id="finalDate">2026 · 12 · 02</p>
+        <p class="ffrom" id="finalFrom">—— 喜欢你的人</p>
+
+        <!-- 彩蛋：三张券 -->
+        <p class="coupon-tip">还有四张券，点一下翻面</p>
+        <div class="coupons" id="coupons"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<button class="sound-fab" id="soundFab" type="button" aria-label="关闭音效">🔔</button>
+<div class="scroll-cue" id="scrollCue" hidden>再往下一点 ↓</div>
+
+<!-- ================= 编辑模式 ================= -->
+<button class="edit-fab" id="editFab" type="button" aria-label="编辑信里的内容">✎</button>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="编辑信件内容">
+    <h3>改这封信</h3>
+    <p class="store-tip" id="storeTip" hidden>这个浏览器不让网页记事（本地打开的 html 常见）。改完点「保存并下载」，用下载下来的那份。</p>
+    <label>称呼
+      <input id="fTo" type="text" maxlength="20" placeholder="亲爱的你" />
+    </label>
+    <label>开头
+      <input id="fGreeting" type="text" maxlength="20" placeholder="亲爱的你：" />
+    </label>
+    <label>正文（一行一段，写几段都行）
+      <textarea id="fLetter" spellcheck="false"></textarea>
+    </label>
+    <label>落款
+      <input id="fClosing" type="text" maxlength="20" placeholder="一直喜欢你的人" />
+    </label>
+    <label>手机通知（可选，留空就不发）
+      <input id="fNotify" type="text" inputmode="url" spellcheck="false"
+             placeholder="https://api.day.app/你的KEY/她的选择/{{text}}" />
+    </label>
+    <div class="notify-row">
+      <button class="btn ghost" id="fTest" type="button">发一条测试</button>
+      <span class="notify-tip">链接里用 {{text}} 标出推送内容的位置</span>
+    </div>
+    <details class="notify-help">
+      <summary>怎么填？看三个例子</summary>
+      <p><b>微信（安卓也行，消息会一直留在公众号里）</b>
+        <code>https://www.pushplus.plus/send?token=你的TOKEN&amp;title=她的选择&amp;content={{text}}</code>
+      </p>
+      <p><b>网页看记录（免注册，但只保留 12 小时）</b>
+        <code>https://ntfy.sh/随便起个猜不到的主题/publish?title=她的选择&amp;message={{text}}</code>
+        之后用同目录的 <code>check.html</code> 打开查看（把这条链接粘进去即可）。
+      </p>
+      <p><b>iPhone 推送</b>
+        <code>https://api.day.app/你的KEY/她的选择/{{text}}</code>
+      </p>
+    </details>
+    <div class="sheet-actions">
+      <button class="btn yes" id="fSave" type="button">保存并预览</button>
+      <button class="btn later" id="fReset" type="button">恢复默认</button>
+      <button class="btn ghost" id="fExport" type="button">导出文件</button>
+      <button class="btn ghost" id="fClose" type="button">关闭</button>
+    </div>
+    <p class="sheet-tip" id="sheetTip">保存只是记在你这台设备的浏览器里。要发给对方，请点「导出文件」，把下载到的 html 发过去，文字和通知链接都已经嵌在里面了。通知只发给你，她那边不会有任何提示。</p>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   只改这一段就够了：
+   to        收信人的称呼（显示在大标题里）
+   greeting  信的开头称呼
+   letter    告白信正文：一段一个字符串，想写几段写几段
+   closing   落款
+   final*    对方点「好呀」之后显示的话
+   ========================================================= */
+const DEFAULTS = {
+  to: "亲爱的肖梦欢",
+  greeting: "最可爱的梦梦宝宝",
+
+  /* ↓↓↓ 也可以直接改这里：一段一个字符串 ↓↓↓ */
+  letter: [
+    "这封信我写了好几遍。太正式了不像我，太随便又怕你当成玩笑。",
+    "我们其实很早就认识，小时候的网恋，我没手机，就一边假装写作业，一边偷偷等你的消息。你回一句，我能把聊天记录翻来覆去看，看到半夜。现在也一样。",
+    "说来好笑，我们见过面，不过是小时候的相片，可我记得你的模样，那时候我就在想：这个女孩子一定是世界上最可爱的，我一定要好好对待。",
+    "后来可能因为我的喜欢太强烈，小小的你接受不了，于是就断了联系。再听到你的消息，或许是缘分，你注意到以前残留的喜欢还保存在qq里面。其实一开始你重新加我的时候我并不确定我该不该继续喜欢你，但在后来的相处中我发现，这份喜欢从来没有变过。",
+    "说实话我也怕。怕一千多公里太长，怕你早就把我归到「小时候的网友」那一栏，怕这一句会打扰你现在的生活。",
+    "可我还是想说：当年那句没打完的「我喜欢你」，我记到了现在。如果你愿意，我想做那个每天问你下课了没、累不累的人。",
+    "所以……可以和我在一起吗？"
+  ],
+
+  closing: "一个一直喜欢你的人",
+  finalTitle: "太好啦 ♡",
+  finalText: "那说定啦，多远都算数。",
+
+  /* 异地：改这两座城市和自己的距离 */
+  cities: { from: "南京", to: "贵州" },
+  distance: 1300,          // 公里；填 0 就不显示
+  nextMeet: "",            // 下次见面日期，如 "2026-12-24"；留空就不显示
+
+  /* 结局页的四张券：想换内容就改这里 */
+  coupons: [
+    { icon: "📞", title: "电话券", desc: "随时打给我，哪怕只是听你呼吸", back: "凌晨三点也算数" },
+    { icon: "🎙️", title: "语音券", desc: "想听你声音时，发我一条长语音", back: "多长都听完，不催你" },
+    { icon: "🤝", title: "和好券", desc: "吵架了就用它，谁先低头都算数", back: "不用讲道理，抱一下就好" },
+    { icon: "💗", title: "爱你券", desc: "随时兑换一句认真的「我爱你」", back: "不限次数，永久有效" }
+  ],
+
+  yesLabel: "好呀 ♡",
+  laterLabel: "再想想",
+
+  /* 手机通知：留空就不发。把 {{text}} 放在要显示内容的位置 */
+  notify: ""
+};
+
+/* 页面里点铅笔改过的内容存在本机浏览器，优先于上面的默认文案 */
+const STORE_KEY = "love-letter-v1";
+
+/* 有些浏览器（尤其是本地 file:// 打开的）完全不让网页存东西 */
+function canStore() {
+  try {
+    localStorage.setItem("__love_probe__", "1");
+    localStorage.removeItem("__love_probe__");
+    return true;
+  } catch (e) { return false; }
+}
+const HAS_STORE = canStore();
+let savedEdit = null;
+try { savedEdit = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { savedEdit = null; }
+if (savedEdit && (!Array.isArray(savedEdit.letter) || !savedEdit.letter.length)) savedEdit = null;
+const CONFIG = Object.assign({}, DEFAULTS, window.__EDIT__ || {}, savedEdit || {});
+
+const $ = (s, r = document) => r.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PREVIEW = new URLSearchParams(location.search).has("preview");
+
+/* 编辑入口只给作者：本地文件、本机地址，或手动加 ?edit */
+const IS_AUTHOR =
+  location.protocol === "file:" ||
+  location.hostname === "localhost" ||
+  location.hostname === "127.0.0.1" ||
+  new URLSearchParams(location.search).has("edit");
+if (IS_AUTHOR) document.body.classList.add("author");
+
+/* ---------- 手机通知：她动手时给你推一条 ---------- */
+const notifiedOnce = {};
+function notify(key, text) {
+  const tpl = typeof CONFIG.notify === "string" ? CONFIG.notify.trim() : "";
+  if (!tpl || !tpl.includes("{{text}}")) return;
+  if (notifiedOnce[key]) return;
+  notifiedOnce[key] = true;
+  try {
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.src = tpl.replace(/\{\{text\}\}/g, encodeURIComponent(text));
+  } catch (e) { /* 发不出去也不影响页面 */ }
+}
+
+/* ---------- 文案填充 ---------- */
+$("#toName").textContent = CONFIG.to;
+$("#closingName").textContent = CONFIG.closing;
+$("#btnYes").textContent = CONFIG.yesLabel;
+$("#btnLater").textContent = CONFIG.laterLabel;
+$("#finalTitle").textContent = CONFIG.finalTitle;
+$("#finalText").textContent = CONFIG.finalText;
+$("#finalFrom").textContent = "—— " + CONFIG.closing;
+renderCoupons();
+
+/* ---------- 信纸正文 ---------- */
+const letterEl = $("#letter");
+const letterBody = $("#letterBody");
+function renderLetter() {
+  letterBody.innerHTML = "";
+  CONFIG.letter.forEach((text, i) => {
+    const p = document.createElement("p");
+    p.textContent = text;
+    p.style.transitionDelay = 0.15 + i * 0.16 + "s";
+    letterBody.appendChild(p);
+  });
+  document.querySelectorAll("#letter .closing, #letter .ldate").forEach((el, i) => {
+    el.style.transitionDelay = 0.15 + CONFIG.letter.length * 0.16 + i * 0.1 + "s";
+  });
+}
+renderLetter();
+
+/* ---------- 日期 ---------- */
+const d = new Date();
+const pad = (n) => String(n).padStart(2, "0");
+$("#finalDate").textContent = [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+  .map((n, i) => (i === 0 ? n : pad(n)))
+  .join(" · ");
+$("#letterDate").textContent = d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate());
+
+/* ---------- 异地：城市 / 邮戳 / 距离 / 见面倒计时 ---------- */
+const CITIES = CONFIG.cities || {};
+const KM = Number(CONFIG.distance) || 0;
+const stampDate = d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate());
+
+if (CITIES.from) {
+  $("#postCity").textContent = CITIES.from;
+  $("#letterDate").textContent = stampDate + " · " + CITIES.from;
+}
+$("#postDate").textContent = stampDate;
+$("#cityA").textContent = CITIES.from || "我";
+$("#cityB").textContent = CITIES.to || "你";
+$("#pzDist").textContent = KM > 0 ? KM.toLocaleString("zh-CN") + " km" : "两半心";
+
+(function meetCountdown() {
+  const el = $("#lmeet");
+  if (!CONFIG.nextMeet) return;
+  const t = new Date(CONFIG.nextMeet + "T00:00:00");
+  if (isNaN(t.getTime())) return;
+  const days = Math.ceil((t - new Date()) / 86400000);
+  el.hidden = false;
+  if (days > 0) el.textContent = "距离下次见面 " + days + " 天";
+  else if (days === 0) el.textContent = "就是今天见面";
+  else el.textContent = "已经见到啦 · 第 " + (Math.abs(days) + 1) + " 天";
+})();
+
+/* ---------- 漂浮的小心心 ---------- */
+const bgLayer = $("#bg");
+const GLYPHS = ["♥", "♡", "✿", "❀"];
+function spawnHeart() {
+  const el = document.createElement("span");
+  el.className = "floater";
+  el.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+  el.style.left = Math.random() * 100 + "vw";
+  el.style.fontSize = 12 + Math.random() * 18 + "px";
+  el.style.setProperty("--drift", Math.random() * 80 - 40 + "px");
+  el.style.animationDuration = 9 + Math.random() * 7 + "s";
+  bgLayer.appendChild(el);
+  el.addEventListener("animationend", () => el.remove());
+}
+if (!reduceMotion) {
+  for (let i = 0; i < 6; i++) setTimeout(spawnHeart, i * 380);
+  setInterval(() => { if (!document.hidden) spawnHeart(); }, 950);
+}
+
+/* ---------- 先手写称呼，再把信纸展开 ---------- */
+async function openLetter(instant) {
+  const greet = $("#greeting");
+  const caret = $("#greetCaret");
+  if (instant || reduceMotion) {
+    greet.textContent = CONFIG.greeting;
+    if (caret) caret.style.display = "none";
+    letterEl.classList.add("show");
+    return;
+  }
+  for (const ch of CONFIG.greeting) {
+    greet.textContent += ch;
+    await sleep(95);
+  }
+  await sleep(200);
+  if (caret) caret.style.display = "none";
+  letterEl.classList.add("show");
+}
+
+/* ---------- 开局 ---------- */
+const intro = $("#intro");
+function start(instant) {
+  document.body.classList.add("ready");
+  if (intro) intro.classList.add("gone");
+  setTimeout(() => openLetter(instant), instant ? 0 : 320);
+}
+if (PREVIEW) {
+  start(true);
+} else {
+  intro.addEventListener("click", () => {
+    if (intro.classList.contains("opening")) return;
+    intro.classList.add("opening");
+    document.body.classList.add("ready");
+    notify("opened", "她拆开了信 ✉️");
+    startMusic();
+    setTimeout(() => intro.classList.add("gone"), 760);
+    setTimeout(() => openLetter(false), 430);
+  }, { once: true });
+}
+
+/* ---------- 「再想想」会躲 ---------- */
+const laterBtn = $("#btnLater");
+const LABELS = [CONFIG.laterLabel, "真的不要嘛？", "再考虑一下下", "不要啦～", "好吧……"];
+let dodges = 0;
+laterBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (dodges >= LABELS.length - 1) return;
+  dodges++;
+  if (dodges === 1) notify("later", "她点了「再想想」");
+  laterBtn.textContent = LABELS[Math.min(dodges, LABELS.length - 1)];
+  const x = (Math.random() * 2 - 1) * 52;
+  const y = (Math.random() * 2 - 1) * 26;
+  laterBtn.style.transform = `translate(${x}px, ${y}px) scale(${Math.max(0.58, 1 - dodges * 0.11)})`;
+  if (dodges >= LABELS.length - 1) {
+    laterBtn.disabled = true;
+    laterBtn.style.opacity = ".45";
+  }
+});
+
+/* ---------- 心动碎屑 ---------- */
+function burst() {
+  const colors = ["#ff5f9e", "#ff9cbf", "#ffb3cf", "#e8477f", "#ff86b3"];
+  for (let i = 0; i < 26; i++) {
+    const el = document.createElement("span");
+    el.className = "confetti";
+    el.textContent = ["♥", "♡", "✿"][(Math.random() * 3) | 0];
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 80 + Math.random() * 180;
+    el.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+    el.style.setProperty("--ty", Math.sin(angle) * dist - 40 + "px");
+    el.style.setProperty("--rot", Math.random() * 720 - 360 + "deg");
+    el.style.color = colors[(Math.random() * colors.length) | 0];
+    el.style.fontSize = 14 + Math.random() * 16 + "px";
+    el.style.animationDelay = Math.random() * 0.12 + "s";
+    document.body.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+  }
+}
+
+/* ---------- 答应啦 ---------- */
+$("#btnYes").addEventListener("click", () => {
+  $("#panelMain").hidden = true;
+  const finalPanel = $("#panelFinal");
+  finalPanel.hidden = false;
+  burst();
+  setTimeout(burst, 340);
+  chime("yes");
+  notify("yes", "她点了「好呀」♡♡♡");
+  heartRain(4200);
+
+  /* 把她答应的那一刻记下来，精确到分钟 */
+  const now = new Date();
+  const p2 = (n) => String(n).padStart(2, "0");
+  $("#finalDate").textContent =
+    now.getFullYear() + "." + p2(now.getMonth() + 1) + "." + p2(now.getDate()) +
+    " " + p2(now.getHours()) + ":" + p2(now.getMinutes());
+  if (navigator.vibrate) navigator.vibrate([16, 50, 26]);
+});
+
+/* =========================================================
+   小互动：拼心 / 音效 / 点点小心心 / 往下提示
+   ========================================================= */
+
+/* ---------- 音效（不加载音频文件，用 WebAudio 现场合成） ---------- */
+let soundOn = true;
+try { soundOn = localStorage.getItem("love-sound") !== "off"; } catch (e) {}
+let actx = null;
+
+function tone(freq, at, dur, vol) {
+  const o = actx.createOscillator();
+  const g = actx.createGain();
+  o.type = "sine";
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.linearRampToValueAtTime(vol, at + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(actx.destination);
+  o.start(at);
+  o.stop(at + dur + 0.03);
+}
+
+function chime(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    actx = actx || new AC();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime + 0.01;
+    if (kind === "yes") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, t + i * 0.085, 0.5, 0.055));
+    } else {
+      [783.99, 1046.5].forEach((f, i) => tone(f, t + i * 0.1, 0.42, 0.05));
+    }
+  } catch (e) { /* 不允许出声就安静 */ }
+}
+
+const soundFab = $("#soundFab");
+function paintSound() {
+  soundFab.textContent = soundOn ? "🔔" : "🔕";
+  soundFab.setAttribute("aria-label", soundOn ? "关闭音效" : "打开音效");
+}
+paintSound();
+
+/* iOS 要求音频在“真人触摸”里解锁，这里趁第一次点按预热一下 */
+function unlockAudio() {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    actx = actx || new AC();
+    if (actx.state === "suspended") actx.resume();
+  } catch (e) { /* 解不开就算了 */ }
+}
+document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
+soundFab.addEventListener("click", () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem("love-sound", soundOn ? "on" : "off"); } catch (e) {}
+  paintSound();
+  if (soundOn) { chime("merge"); startMusic(); }
+  else stopMusic();
+});
+
+/* ---------- 八音盒：拆信后轻轻响，四小节循环 ---------- */
+const CHORDS = [
+  [261.63, 329.63, 392.00, 523.25],
+  [196.00, 246.94, 293.66, 392.00],
+  [220.00, 261.63, 329.63, 440.00],
+  [174.61, 220.00, 261.63, 349.23]
+];
+let musicTimer = null;
+let musicBar = 0;
+let musicAt = 0;
+
+function scheduleBar() {
+  if (!actx || !soundOn) return;
+  const bar = CHORDS[musicBar % CHORDS.length];
+  const t0 = Math.max(actx.currentTime + 0.06, musicAt);
+  bar.forEach((f, i) => tone(f * 2, t0 + i * 0.42, 1.15, 0.028));
+  musicBar++;
+  musicAt = t0 + 1.68;
+}
+
+function startMusic() {
+  if (!soundOn) return;
+  unlockAudio();
+  if (!actx || musicTimer) return;
+  musicAt = actx.currentTime + 0.1;
+  musicBar = 0;
+  scheduleBar();
+  musicTimer = setInterval(scheduleBar, 1680);
+}
+
+function stopMusic() {
+  if (musicTimer) clearInterval(musicTimer);
+  musicTimer = null;
+}
+
+/* ---------- 结局：下一阵爱心雨 ---------- */
+function heartRain(ms) {
+  if (reduceMotion) return;
+  const end = Date.now() + ms;
+  (function tick() {
+    if (Date.now() > end) return;
+    for (let i = 0; i < 2; i++) {
+      const s = document.createElement("span");
+      s.className = "rain-heart";
+      s.textContent = Math.random() > 0.5 ? "♥" : "♡";
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.fontSize = 12 + Math.random() * 16 + "px";
+      s.style.color = ["#ff5f9e", "#ff9cbf", "#ffb3cf", "#e8477f"][(Math.random() * 4) | 0];
+      s.style.animationDuration = 2.8 + Math.random() * 1.8 + "s";
+      s.style.setProperty("--dx", Math.random() * 60 - 30 + "px");
+      document.body.appendChild(s);
+      s.addEventListener("animationend", () => s.remove());
+    }
+    setTimeout(tick, 130);
+  })();
+}
+
+/* ---------- 三张兑换券 ---------- */
+function renderCoupons() {
+  const box = $("#coupons");
+  if (!box) return;
+  box.innerHTML = "";
+  (CONFIG.coupons || []).forEach((c) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "coupon";
+    btn.innerHTML =
+      '<span class="inner">' +
+        '<span class="cface cfront"><span class="ico"></span><b></b><i></i></span>' +
+        '<span class="cface cback"><span></span></span>' +
+      '</span>';
+    btn.querySelector(".ico").textContent = c.icon || "♡";
+    btn.querySelector("b").textContent = c.title || "";
+    btn.querySelector("i").textContent = c.desc || "";
+    btn.querySelector(".cback span").textContent = c.back || "有效期：一直";
+    btn.setAttribute("aria-label", (c.title || "券") + "，点一下翻面");
+    btn.addEventListener("click", () => btn.classList.toggle("flip"));
+    box.appendChild(btn);
+  });
+}
+
+/* ---------- 拼心 ---------- */
+const pzStage = $("#pzStage");
+const pzL = $("#pzL");
+const pzR = $("#pzR");
+const pzWhole = $("#pzWhole");
+const pzRing = $("#pzRing");
+const pzCaption = $("#pzCaption");
+const pzPs = $("#pzPs");
+const pzReset = $("#pzReset");
+let pzSolved = false;
+
+function pzSet(el, dx, dy) {
+  el.dataset.dx = dx;
+  el.dataset.dy = dy;
+  el.style.setProperty("--dx", dx + "px");
+  el.style.setProperty("--dy", dy + "px");
+}
+pzSet(pzL, 0, 0);
+pzSet(pzR, 0, 0);
+
+function pzCheck() {
+  if (pzSolved) return;
+  const a = pzL.getBoundingClientRect();
+  const b = pzR.getBoundingClientRect();
+  const gap = b.left - a.right;
+  const dy = Math.abs(a.top - b.top);
+  if (gap < 20 && dy < 34) pzSolve();
+}
+
+function pzSparkle() {
+  const colors = ["#ff5f9e", "#ff9cbf", "#ffd3e4"];
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement("span");
+    s.className = "pz-spark";
+    s.textContent = i % 4 === 0 ? "✿" : "♥";
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 34 + Math.random() * 62;
+    s.style.setProperty("--tx", Math.cos(ang) * dist + "px");
+    s.style.setProperty("--ty", Math.sin(ang) * dist + "px");
+    s.style.color = colors[(Math.random() * colors.length) | 0];
+    s.style.fontSize = 9 + Math.random() * 9 + "px";
+    pzStage.appendChild(s);
+    s.addEventListener("animationend", () => s.remove());
+  }
+}
+
+let distRoll = 0;
+function rollDistance() {
+  const el = $("#pzDist");
+  const cities = $("#pzCities");
+  if (cities) cities.classList.add("zero");
+  if (!KM) { el.textContent = "距离归零"; return; }
+  const my = ++distRoll;
+  const t0 = performance.now();
+  const dur = 1300;
+  function step(t) {
+    if (my !== distRoll) return;
+    const k = Math.min(1, (t - t0) / dur);
+    const e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(KM * (1 - e)).toLocaleString("zh-CN") + " km";
+    if (k < 1) requestAnimationFrame(step);
+    else el.textContent = "距离归零";
+  }
+  requestAnimationFrame(step);
+}
+
+function pzSolve() {
+  pzSolved = true;
+  pzL.classList.add("snap");
+  pzR.classList.add("snap");
+  void pzStage.offsetWidth;
+  pzSet(pzL, 56, 0);
+  pzSet(pzR, -56, 0);
+  chime("merge");
+  notify("merged", "她把两半心拼好了 ♡");
+  setTimeout(() => {
+    pzStage.classList.add("hit");
+    pzL.classList.add("gone");
+    pzR.classList.add("gone");
+    pzWhole.classList.add("show");
+    pzRing.classList.add("burst");
+    pzSparkle();
+    pzCaption.textContent = "拼好了，刚刚好 ♡";
+    pzCaption.classList.add("done");
+    pzPs.hidden = false;
+    requestAnimationFrame(() => pzPs.classList.add("show"));
+    pzReset.hidden = false;
+    $("#btnYes").classList.add("glow");
+    rollDistance();
+    setTimeout(() => pzStage.classList.remove("hit"), 520);
+  }, 230);
+}
+
+function pzResetAll() {
+  pzSolved = false;
+  pzWhole.classList.remove("show");
+  pzRing.classList.remove("burst");
+  pzStage.classList.remove("hit");
+  pzL.classList.add("snap");
+  pzR.classList.add("snap");
+  pzL.classList.remove("gone");
+  pzR.classList.remove("gone");
+  void pzStage.offsetWidth;
+  pzSet(pzL, 0, 0);
+  pzSet(pzR, 0, 0);
+  pzCaption.textContent = "把两半心拼在一起";
+  pzCaption.classList.remove("done");
+  pzPs.hidden = true;
+  pzPs.classList.remove("show");
+  pzReset.hidden = true;
+  distRoll++;
+  $("#pzDist").textContent = KM > 0 ? KM.toLocaleString("zh-CN") + " km" : "两半心";
+  $("#pzCities").classList.remove("zero");
+  setTimeout(() => {
+    pzL.classList.remove("snap");
+    pzR.classList.remove("snap");
+  }, 320);
+}
+
+function pzDraggable(el) {
+  let active = null;
+  el.addEventListener("pointerdown", (e) => {
+    if (pzSolved) return;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add("dragging");
+    active = {
+      id: e.pointerId,
+      sx: e.clientX,
+      sy: e.clientY,
+      dx: Number(el.dataset.dx) || 0,
+      dy: Number(el.dataset.dy) || 0
+    };
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!active || e.pointerId !== active.id || pzSolved) return;
+    let dx = active.dx + (e.clientX - active.sx);
+    let dy = active.dy + (e.clientY - active.sy);
+    dx = Math.max(-120, Math.min(120, dx));
+    dy = Math.max(-46, Math.min(46, dy));
+    pzSet(el, dx, dy);
+    pzCheck();
+  });
+  const end = (e) => {
+    if (!active || e.pointerId !== active.id) return;
+    active = null;
+    el.classList.remove("dragging");
+  };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+  el.addEventListener("lostpointercapture", end);
+}
+pzDraggable(pzL);
+pzDraggable(pzR);
+pzReset.addEventListener("click", pzResetAll);
+
+/* ---------- 点到哪儿，开一朵小心心 ---------- */
+const frameEl = $(".frame");
+let lastTapAt = 0;
+frameEl.addEventListener("pointerdown", (e) => {
+  if (e.target.closest("button, input, textarea, .pz-half, .pz-stage, .edit-fab, .sound-fab, .sheet")) return;
+  const now = Date.now();
+  if (now - lastTapAt < 90) return;
+  if (document.querySelectorAll(".tap-heart").length > 9) return;
+  lastTapAt = now;
+  const h = document.createElement("span");
+  h.className = "tap-heart";
+  h.textContent = ["♡", "♥", "✿"][(Math.random() * 3) | 0];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  h.style.setProperty("--tx", Math.random() * 44 - 22 + "px");
+  h.style.color = ["#ff9cbf", "#ffb3cf", "#ff86b3"][(Math.random() * 3) | 0];
+  document.body.appendChild(h);
+  h.addEventListener("animationend", () => h.remove());
+});
+
+/* ---------- 内容在屏幕外时，提醒往下滑 ---------- */
+const scrollCue = $("#scrollCue");
+function updateCue() {
+  const actions = $("#actions");
+  if (!actions || actions.offsetParent === null) return;
+  const need = actions.getBoundingClientRect().bottom > window.innerHeight - 6;
+  scrollCue.hidden = !need;
+}
+window.addEventListener("scroll", () => {
+  if (window.scrollY > 40) scrollCue.hidden = true;
+}, { passive: true });
+window.addEventListener("resize", updateCue);
+setTimeout(updateCue, 2200);
+
+/* =========================================================
+   编辑模式：右下角铅笔 → 直接改字 → 保存 / 导出
+   ========================================================= */
+const sheet = $("#sheet");
+const fTo = $("#fTo");
+const fGreeting = $("#fGreeting");
+const fLetter = $("#fLetter");
+const fClosing = $("#fClosing");
+const fNotify = $("#fNotify");
+const testBtn = $("#fTest");
+
+function fillSheet() {
+  fTo.value = CONFIG.to;
+  fGreeting.value = CONFIG.greeting;
+  fLetter.value = CONFIG.letter.join("\n");
+  fClosing.value = CONFIG.closing;
+  fNotify.value = CONFIG.notify || "";
+}
+function openSheet() {
+  fillSheet();
+  if (!HAS_STORE) {
+    $("#storeTip").hidden = false;
+    $("#fSave").textContent = "保存并下载";
+    $("#sheetTip").textContent = "这个浏览器不让网页记事，所以改完要点「保存并下载」，用下载下来的那份发给她。";
+  }
+  sheet.hidden = false;
+  document.body.classList.add("locked");
+}
+function closeSheet() {
+  sheet.hidden = true;
+  document.body.classList.remove("locked");
+}
+
+$("#editFab").addEventListener("click", openSheet);
+$("#fClose").addEventListener("click", closeSheet);
+sheet.addEventListener("click", (e) => { if (e.target === sheet) closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
+
+function persist() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      to: CONFIG.to, greeting: CONFIG.greeting,
+      letter: CONFIG.letter, closing: CONFIG.closing,
+      notify: CONFIG.notify
+    }));
+    return true;
+  } catch (e) { return false; }
+}
+
+/* 一条短提示 */
+let toastTimer = null;
+function toast(msg) {
+  let el = document.getElementById("toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "toast";
+    el.className = "toast";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+function applyContent() {
+  $("#toName").textContent = CONFIG.to;
+  $("#closingName").textContent = CONFIG.closing;
+  $("#finalFrom").textContent = "—— " + CONFIG.closing;
+  renderLetter();
+  const greet = $("#greeting");
+  const caret = $("#greetCaret");
+  if (letterEl.classList.contains("show")) {
+    greet.textContent = CONFIG.greeting;
+    if (caret) caret.style.display = "none";
+  } else {
+    greet.textContent = "";
+    if (caret) caret.style.display = "";
+  }
+}
+
+$("#fSave").addEventListener("click", () => {
+  const paras = fLetter.value.split(/\r?\n+/).map((s) => s.trim()).filter(Boolean);
+  if (!paras.length) { fLetter.focus(); return; }
+  CONFIG.to = fTo.value.trim() || DEFAULTS.to;
+  CONFIG.greeting = fGreeting.value.trim() || DEFAULTS.greeting;
+  CONFIG.closing = fClosing.value.trim() || DEFAULTS.closing;
+  CONFIG.letter = paras;
+
+  /* 通知链接必须带 {{text}}，否则当她点按钮时发不出去，直接丢掉 */
+  const nurl = fNotify.value.trim();
+  CONFIG.notify = nurl.includes("{{text}}") ? nurl : "";
+
+  const stored = persist();
+  applyContent();
+  closeSheet();
+
+  if (stored) {
+    toast("已保存到这台设备");
+  } else {
+    /* 存不住就立刻给一份带内容的文件，别让改动丢掉 */
+    try { exportFile(); } catch (e) {}
+    toast("这个浏览器存不住，已下载带内容的文件");
+  }
+});
+
+$("#fReset").addEventListener("click", () => {
+  try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+  Object.assign(CONFIG, DEFAULTS);
+  fillSheet();
+  applyContent();
+});
+
+/* 通知链接自测：不用等对方，先确认自己能收到 */
+testBtn.addEventListener("click", () => {
+  const url = fNotify.value.trim();
+  if (!url.includes("{{text}}")) {
+    testBtn.textContent = "链接里缺 {{text}}";
+    setTimeout(() => { testBtn.textContent = "发一条测试"; }, 2200);
+    return;
+  }
+  try {
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.src = url.replace(/\{\{text\}\}/g, encodeURIComponent("测试：通知通了 ♡"));
+    testBtn.textContent = "已发出，看手机";
+  } catch (e) {
+    testBtn.textContent = "发送失败";
+  }
+  setTimeout(() => { testBtn.textContent = "发一条测试"; }, 2400);
+});
+
+/* ---------- 导出一份自带内容的 html ---------- */
+const exportBtn = $("#fExport");
+function exportFile() {
+  const clone = document.documentElement.cloneNode(true);
+  const body = clone.querySelector("body");
+  body.classList.remove("ready", "locked", "exported");
+
+  const introNode = clone.querySelector("#intro");
+  if (introNode) introNode.classList.remove("opening", "gone");
+
+  const letterNode = clone.querySelector("#letter");
+  if (letterNode) letterNode.classList.remove("show");
+  const greetNode = clone.querySelector("#greeting");
+  if (greetNode) greetNode.textContent = "";
+  const caretNode = clone.querySelector("#greetCaret");
+  if (caretNode) caretNode.style.display = "";
+  const bodyNode = clone.querySelector("#letterBody");
+  if (bodyNode) bodyNode.innerHTML = "";
+
+  const mainNode = clone.querySelector("#panelMain");
+  if (mainNode) mainNode.removeAttribute("hidden");
+  const finalNode = clone.querySelector("#panelFinal");
+  if (finalNode) finalNode.setAttribute("hidden", "");
+
+  const bgNode = clone.querySelector("#bg");
+  if (bgNode) bgNode.innerHTML = "";
+  clone.querySelectorAll(".confetti").forEach((n) => n.remove());
+  clone.querySelectorAll(".tap-heart").forEach((n) => n.remove());
+  clone.querySelectorAll(".rain-heart").forEach((n) => n.remove());
+  clone.querySelectorAll(".coupon.flip").forEach((n) => n.classList.remove("flip"));
+  clone.querySelectorAll(".pz-spark").forEach((n) => n.remove());
+  const pzStageNode = clone.querySelector("#pzStage");
+  if (pzStageNode) pzStageNode.classList.remove("hit");
+
+  /* 拼心回到未拼状态 */
+  [clone.querySelector("#pzL"), clone.querySelector("#pzR")].forEach((n) => {
+    if (!n) return;
+    n.classList.remove("snap", "gone", "dragging");
+    n.removeAttribute("style");
+    n.dataset.dx = 0;
+    n.dataset.dy = 0;
+  });
+  const pzWholeNode = clone.querySelector("#pzWhole");
+  if (pzWholeNode) pzWholeNode.classList.remove("show");
+  const pzRingNode = clone.querySelector("#pzRing");
+  if (pzRingNode) pzRingNode.classList.remove("burst");
+  const pzCapNode = clone.querySelector("#pzCaption");
+  if (pzCapNode) {
+    pzCapNode.textContent = "把两半心拼在一起";
+    pzCapNode.classList.remove("done");
+  }
+  const pzPsNode = clone.querySelector("#pzPs");
+  if (pzPsNode) { pzPsNode.hidden = true; pzPsNode.classList.remove("show"); }
+  const pzResetNode = clone.querySelector("#pzReset");
+  if (pzResetNode) pzResetNode.hidden = true;
+  const pzCitiesNode = clone.querySelector("#pzCities");
+  if (pzCitiesNode) pzCitiesNode.classList.remove("zero");
+  const pzDistNode = clone.querySelector("#pzDist");
+  if (pzDistNode) pzDistNode.textContent = KM > 0 ? KM.toLocaleString("zh-CN") + " km" : "两半心";
+  const yesNode = clone.querySelector("#btnYes");
+  if (yesNode) yesNode.classList.remove("glow");
+  const cueNode = clone.querySelector("#scrollCue");
+  if (cueNode) cueNode.hidden = true;
+
+  const laterNode = clone.querySelector("#btnLater");
+  if (laterNode) {
+    laterNode.disabled = false;
+    laterNode.textContent = CONFIG.laterLabel;
+    laterNode.removeAttribute("style");
+  }
+
+  const sheetNode = clone.querySelector("#sheet");
+  if (sheetNode) sheetNode.hidden = true;
+
+  clone.querySelectorAll("script#edit-data").forEach((n) => n.remove());
+  const data = {
+    to: CONFIG.to, greeting: CONFIG.greeting,
+    letter: CONFIG.letter, closing: CONFIG.closing,
+    notify: CONFIG.notify, coupons: CONFIG.coupons
+  };
+  const payload = document.createElement("script");
+  payload.id = "edit-data";
+  payload.textContent = "window.__EDIT__=" + JSON.stringify(data).replace(/</g, "\\u003c") + ";";
+  body.insertBefore(payload, body.firstChild);
+  body.classList.add("exported");
+
+  const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "给你的信.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+  exportBtn.textContent = "已导出 ✓";
+  setTimeout(() => { exportBtn.textContent = "导出文件"; }, 1800);
+}
+exportBtn.addEventListener("click", () => {
+  try {
+    exportFile();
+  } catch (err) {
+    console.error(err);
+    exportBtn.textContent = "导出失败，请先截图";
+    setTimeout(() => { exportBtn.textContent = "导出文件"; }, 2400);
+  }
+});
+
+</script>
+</body>
+</html>
